@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INVERT.D — Договір</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Mulish:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ─── TOKENS ─────────────────────────────── */
+:root {
+  --ink:     #17150e;
+  --paper:   #faf8f3;
+  --cream:   #f2ede2;
+  --white:   #ffffff;
+  --gold:    #b8936a;
+  --gold2:   #d4aa7d;
+  --muted:   #7a7060;
+  --line:    #e0d8cc;
+  --ok:      #2e6e45;
+  --side:    #1c1a12;
+  --side2:   #242218;
+}
+*  { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: 'Mulish', sans-serif; background: var(--paper); color: var(--ink); }
+
+/* ─── HEADER ─────────────────────────────── */
+.hdr {
+  background: var(--ink); height: 62px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 48px; position: sticky; top: 0; z-index: 100;
+}
+.logo { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700;
+        letter-spacing: .22em; color: #fff; text-transform: uppercase; }
+.logo span { color: var(--gold); }
+.hdr-right { display: flex; align-items: center; gap: 14px; }
+.hdr-sub { font-size: 10px; letter-spacing: .26em; text-transform: uppercase; color: rgba(255,255,255,.3); }
+.mode-tag { font-size: 10px; letter-spacing: .16em; text-transform: uppercase;
+            padding: 4px 13px; border-radius: 20px; border: 1px solid rgba(184,147,106,.3);
+            color: var(--gold2); }
+.mode-tag.owner { background: var(--gold); color: var(--ink); font-weight: 700; border-color: var(--gold); }
+
+/* ─── PROGRESS ───────────────────────────── */
+.pbar { background: var(--white); border-bottom: 1px solid var(--line);
+        padding: 0 48px; display: flex; overflow-x: auto; }
+.pstep { padding: 13px 0; margin-right: 36px; font-size: 10px; letter-spacing: .18em;
+         text-transform: uppercase; color: var(--muted);
+         border-bottom: 2px solid transparent;
+         display: flex; align-items: center; gap: 7px;
+         transition: all .3s; white-space: nowrap; }
+.pstep .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .4; }
+.pstep.active { color: var(--ink); border-bottom-color: var(--ink); }
+.pstep.active .dot, .pstep.done .dot { opacity: 1; }
+.pstep.done { color: var(--ok); }
+
+/* ─── LAYOUT ─────────────────────────────── */
+.layout { display: grid; grid-template-columns: 1fr 400px; min-height: calc(100vh - 110px); }
+
+/* ─── CONTRACT COLUMN ────────────────────── */
+.doc-col { padding: 44px 48px; overflow-y: auto; }
+.doc-eyebrow { font-size: 10px; letter-spacing: .3em; text-transform: uppercase; color: var(--muted);
+               margin-bottom: 22px; display: flex; align-items: center; gap: 12px; }
+.doc-eyebrow::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+.paper {
+  background: var(--white);
+  box-shadow: 0 2px 40px rgba(23,21,14,.09), 0 0 0 1px var(--line);
+  border-radius: 2px; padding: 58px 66px;
+  max-width: 672px; margin: 0 auto; position: relative;
+}
+.paper::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+                 background: linear-gradient(90deg, var(--ink), var(--gold)); }
+
+/* doc header */
+.dh { text-align: center; padding-bottom: 28px; margin-bottom: 26px; border-bottom: 1px solid var(--line); }
+.dh-logo { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700;
+           letter-spacing: .2em; text-transform: uppercase; }
+.dh-logo span { color: var(--gold); }
+.dh-sub { font-size: 9px; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); margin-top: 3px; }
+.dt { text-align: center; margin-bottom: 22px; }
+.dt h2 { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.dt p  { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+.dmeta { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted);
+         margin-bottom: 22px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+
+/* parties */
+.parties { font-size: 13.5px; line-height: 1.85; color: var(--muted);
+           background: var(--cream); border-left: 3px solid var(--ink);
+           padding: 15px 19px; margin-bottom: 24px; border-radius: 0 3px 3px 0; }
+.parties strong { color: var(--ink); }
+
+/* dynamic fields */
+.fv { display: inline; border-bottom: 1.5px solid var(--gold); padding: 0 2px;
+      color: var(--ink); font-weight: 600; font-style: italic; }
+.fv.e { color: var(--muted); border-bottom-color: var(--line); font-weight: 400; font-style: normal; }
+
+/* scrollable body */
+.dbody { max-height: 420px; overflow-y: auto; padding-right: 2px; scroll-behavior: smooth; }
+.dbody::-webkit-scrollbar { width: 3px; }
+.dbody::-webkit-scrollbar-thumb { background: var(--line); border-radius: 2px; }
+
+/* sections */
+.sec { margin-bottom: 18px; }
+.sec-h { font-size: 10px; font-weight: 700; letter-spacing: .26em; text-transform: uppercase;
+         color: var(--ink); margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+.sec-h::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.sec-p { font-size: 13px; line-height: 1.85; color: #3a3628; margin-bottom: 8px; }
+.sec-li { font-size: 13px; line-height: 1.85; color: #3a3628;
+          margin-bottom: 5px; padding-left: 16px; position: relative; }
+.sec-li::before { content: ''; position: absolute; left: 0; top: 10px;
+                  width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
+.pbox { background: var(--cream); border: 1px solid #ddd3be; border-radius: 3px;
+        padding: 13px 17px; margin: 10px 0; font-size: 13px; line-height: 1.75; }
+
+/* read bar */
+.rbar { display: flex; align-items: center; gap: 10px; margin-top: 14px;
+        padding-top: 14px; border-top: 1px solid var(--line); }
+.rtrack { flex: 1; height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.rfill  { height: 100%; background: var(--ok); width: 0; transition: width .3s; border-radius: 2px; }
+.rtxt   { font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+/* requisites */
+.reqs { display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+        margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line); }
+.req-lbl { font-size: 9px; letter-spacing: .26em; text-transform: uppercase; color: var(--muted); margin-bottom: 9px; }
+.req-body { font-size: 12px; line-height: 2; color: #3a3628; }
+/* signature lines in requisites */
+.sig-line { margin-top: 14px; height: 48px; border-bottom: 1px solid var(--ink);
+            position: relative; overflow: visible; }
+.sig-line canvas { position: absolute; top: 0; left: 0; display: block; }
+.sig-placeholder { position: absolute; bottom: 6px; left: 0;
+                   font-size: 11px; color: var(--line); font-style: italic; }
+
+/* ─── SIDEBAR ────────────────────────────── */
+.sidebar { background: var(--side); padding: 34px 30px;
+           display: flex; flex-direction: column; gap: 26px;
+           overflow-y: auto; border-left: 1px solid rgba(255,255,255,.04); }
+.sb-h { font-size: 9.5px; letter-spacing: .26em; text-transform: uppercase; color: var(--gold);
+        margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+.sb-h::after { content: ''; flex: 1; height: 1px; background: rgba(184,147,106,.2); }
+
+/* form */
+.fg  { margin-bottom: 11px; }
+.fl  { display: block; font-size: 9px; letter-spacing: .2em; text-transform: uppercase;
+       color: rgba(255,255,255,.36); margin-bottom: 5px; }
+.fi  { width: 100%; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1);
+       color: #fff; padding: 10px 13px; border-radius: 3px; font-size: 13.5px;
+       font-family: 'Mulish', sans-serif; font-weight: 300; outline: none; transition: border-color .2s; }
+.fi:focus { border-color: var(--gold); background: rgba(255,255,255,.07); }
+.fi::placeholder { color: rgba(255,255,255,.17); }
+.frow { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+
+/* checklist */
+.cklist { display: flex; flex-direction: column; gap: 8px; }
+.ckrow { display: flex; align-items: center; gap: 10px; font-size: 12.5px;
+         color: rgba(255,255,255,.3); transition: color .3s; }
+.ckrow.on { color: rgba(255,255,255,.8); }
+.ckdot { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.12);
+         display: flex; align-items: center; justify-content: center; font-size: 10px;
+         flex-shrink: 0; transition: all .3s; color: transparent; }
+.ckrow.on .ckdot { background: var(--ok); border-color: var(--ok); color: #fff; }
+
+/* sig tabs */
+.stabs { display: flex; gap: 2px; background: rgba(255,255,255,.04); border-radius: 3px; padding: 3px; margin-bottom: 10px; }
+.stab  { flex: 1; padding: 8px; text-align: center; font-size: 11px; letter-spacing: .06em;
+         text-transform: uppercase; color: rgba(255,255,255,.3); border-radius: 2px;
+         cursor: pointer; transition: all .2s; border: none; background: none; font-family: 'Mulish', sans-serif; }
+.stab.on { background: var(--gold); color: var(--ink); font-weight: 700; }
+
+/* ── THE SIGNATURE CANVAS AREA ── */
+.sig-area {
+  background: #fff;
+  border-radius: 3px;
+  border: 2px solid rgba(184,147,106,.35);
+  height: 132px;
+  position: relative;          /* hint positioned inside */
+  cursor: crosshair;
+  transition: border-color .2s;
+}
+.sig-area:hover { border-color: var(--gold); }
+.sig-area.active { border-color: var(--gold); }
+/* canvas fills the box via JS — no CSS sizing on canvas itself */
+.sig-hint {
+  position: absolute; inset: 0; pointer-events: none;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Playfair Display', serif; font-size: 15px; font-style: italic;
+  color: rgba(0,0,0,.18); transition: opacity .2s;
+}
+.sig-acts { display: flex; gap: 8px; margin-top: 8px; }
+.gbtn { flex: 1; padding: 8px; background: transparent; border: 1px solid rgba(255,255,255,.1);
+        color: rgba(255,255,255,.38); border-radius: 3px; font-size: 11px; letter-spacing: .08em;
+        text-transform: uppercase; cursor: pointer; transition: all .2s; font-family: 'Mulish', sans-serif; }
+.gbtn:hover { border-color: rgba(255,255,255,.26); color: rgba(255,255,255,.7); }
+
+/* type sig */
+.tmode { display: none; }
+.tinp  { width: 100%; background: #fff; border: 1px solid rgba(184,147,106,.35); border-radius: 3px;
+         padding: 14px; font-family: 'Playfair Display', serif; font-size: 24px; font-style: italic;
+         color: #1a2a5e; outline: none; text-align: center; }
+.tprev { margin-top: 8px; background: #fff; border-radius: 3px; padding: 10px;
+         text-align: center; min-height: 48px; display: flex; align-items: center; justify-content: center;
+         border: 1px solid rgba(184,147,106,.2); }
+.tprev-txt { font-family: 'Playfair Display', serif; font-size: 22px; font-style: italic; color: #1a2a5e; }
+
+/* agree */
+.agree { display: flex; gap: 10px; align-items: flex-start; padding: 13px;
+         background: rgba(255,255,255,.04); border-radius: 3px;
+         border: 1px solid rgba(255,255,255,.07); cursor: pointer; transition: background .2s; }
+.agree:hover { background: rgba(255,255,255,.06); }
+.abox  { width: 18px; height: 18px; border-radius: 2px; border: 1.5px solid rgba(255,255,255,.2);
+         flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+         font-size: 10px; color: transparent; transition: all .2s; margin-top: 1px; }
+.agree.ok .abox  { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+.atxt  { font-size: 12px; line-height: 1.6; color: rgba(255,255,255,.38); }
+.agree.ok .atxt  { color: rgba(255,255,255,.62); }
+
+/* sign btn */
+.sbtn { width: 100%; padding: 16px; background: var(--gold); border: none; border-radius: 3px;
+        font-family: 'Mulish', sans-serif; font-size: 11px; font-weight: 700;
+        letter-spacing: .24em; text-transform: uppercase; color: var(--ink);
+        cursor: pointer; transition: all .3s; position: relative; }
+.sbtn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(184,147,106,.4); }
+.sbtn:disabled { opacity: .3; cursor: not-allowed; transform: none; box-shadow: none; }
+.sbtn .spin { display: none; width: 18px; height: 18px; margin: 0 auto;
+              border: 2px solid rgba(23,21,14,.2); border-top-color: var(--ink);
+              border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* owner button */
+.obtn { width: 100%; padding: 9px; background: transparent;
+        border: 1px solid rgba(184,147,106,.25); color: rgba(184,147,106,.6); border-radius: 3px;
+        font-size: 10px; letter-spacing: .18em; text-transform: uppercase;
+        cursor: pointer; font-family: 'Mulish', sans-serif; transition: all .2s; }
+.obtn:hover { border-color: var(--gold); color: var(--gold); }
+
+/* ─── OWNER MODAL ────────────────────────── */
+.overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.74); z-index: 400;
+           align-items: center; justify-content: center; backdrop-filter: blur(6px); }
+.overlay.open { display: flex; }
+.modal { background: var(--side2); border: 1px solid rgba(184,147,106,.22); border-radius: 4px;
+         padding: 38px 34px; width: 100%; max-width: 520px; max-height: 92vh;
+         overflow-y: auto; position: relative; animation: pop .28s cubic-bezier(.175,.885,.32,1.1); }
+.modal::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+                 background: linear-gradient(90deg, var(--gold), var(--gold2)); }
+@keyframes pop { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
+.mclose { position: absolute; top: 13px; right: 15px; background: none; border: none;
+          color: rgba(255,255,255,.28); font-size: 22px; cursor: pointer; transition: color .2s; }
+.mclose:hover { color: rgba(255,255,255,.7); }
+.mtitle { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700;
+          color: #fff; text-align: center; margin-bottom: 5px; }
+.msub   { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--gold);
+          text-align: center; margin-bottom: 26px; }
+.olbl { display: block; font-size: 9px; letter-spacing: .2em; text-transform: uppercase;
+        color: rgba(255,255,255,.34); margin-bottom: 5px; }
+.oinp { width: 100%; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.11);
+        color: #fff; padding: 9px 12px; border-radius: 3px; font-size: 13px;
+        font-family: 'Mulish', sans-serif; outline: none; transition: border-color .2s; }
+.oinp:focus { border-color: var(--gold); }
+.oinp::placeholder { color: rgba(255,255,255,.18); }
+.oinp[readonly] { opacity: .5; cursor: default; }
+.og  { margin-bottom: 11px; }
+.or  { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 11px; }
+.osep { height: 1px; background: rgba(184,147,106,.14); margin: 16px 0 14px; }
+.osec { font-size: 9.5px; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); margin-bottom: 13px; }
+.mprimary { width: 100%; padding: 13px; background: var(--gold); border: none; border-radius: 3px;
+            font-family: 'Mulish', sans-serif; font-size: 11px; font-weight: 700;
+            letter-spacing: .2em; text-transform: uppercase; color: var(--ink); cursor: pointer; transition: all .2s; }
+.mprimary:hover { background: var(--gold2); }
+.msecrow { display: flex; gap: 8px; margin-top: 16px; }
+.msec { flex: 1; padding: 10px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1);
+        color: rgba(255,255,255,.5); border-radius: 3px; font-family: 'Mulish', sans-serif;
+        font-size: 10px; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; transition: all .2s; }
+.msec:hover { background: rgba(255,255,255,.08); color: rgba(255,255,255,.8); }
+.link-row { display: flex; gap: 8px; align-items: center; background: rgba(255,255,255,.05);
+            border: 1px solid rgba(255,255,255,.1); border-radius: 3px; padding: 9px 12px; margin-top: 9px; }
+.link-inp { flex: 1; background: transparent; border: none; color: rgba(255,255,255,.72);
+            font-size: 12px; outline: none; min-width: 0; font-family: 'Mulish', sans-serif; }
+.link-copy { padding: 6px 13px; background: var(--gold); border: none; border-radius: 2px;
+             font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+             color: var(--ink); cursor: pointer; font-family: 'Mulish', sans-serif; transition: background .2s; }
+.link-copy:hover { background: var(--gold2); }
+.copy-ok { font-size: 12px; color: #4caf7d; text-align: center; padding: 6px 0; display: none; }
+.oerr { color: #e07070; font-size: 12px; text-align: center; margin-bottom: 10px; display: none; }
+
+/* ─── SUCCESS OVERLAY ────────────────────── */
+.success { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.86); z-index: 500;
+           align-items: center; justify-content: center; backdrop-filter: blur(10px); }
+.success.open { display: flex; }
+.scard { background: var(--white); padding: 58px 50px; max-width: 450px; width: 92%;
+         text-align: center; border-radius: 3px; position: relative; animation: pop .5s cubic-bezier(.175,.885,.32,1.275); }
+.scard::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--ok); }
+.sicon { width: 66px; height: 66px; background: var(--ok); border-radius: 50%; margin: 0 auto 22px;
+         display: flex; align-items: center; justify-content: center; font-size: 30px; color: #fff; }
+.stitle { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; margin-bottom: 9px; }
+.stext  { font-size: 13.5px; color: var(--muted); line-height: 1.7; margin-bottom: 18px; }
+.sref   { background: var(--cream); border-radius: 3px; padding: 9px 15px; font-size: 11px;
+          color: var(--muted); letter-spacing: .18em; margin-bottom: 24px; font-family: monospace; }
+.sbtns  { display: flex; gap: 10px; }
+.sdark  { flex: 1; padding: 13px; border-radius: 3px; font-size: 11px; font-weight: 700;
+          letter-spacing: .14em; text-transform: uppercase; cursor: pointer;
+          font-family: 'Mulish', sans-serif; border: none; background: var(--ink); color: #fff; transition: background .2s; }
+.sdark:hover { background: #2e2c1e; }
+.slight { flex: 1; padding: 13px; border-radius: 3px; font-size: 11px; font-weight: 700;
+          letter-spacing: .14em; text-transform: uppercase; cursor: pointer;
+          font-family: 'Mulish', sans-serif; border: none; background: var(--cream); color: var(--ink); transition: background .2s; }
+.slight:hover { background: #e8dfd0; }
+.sdark:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ─── RESPONSIVE ─────────────────────────── */
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
+  .paper  { padding: 34px 22px; }
+  .hdr    { padding: 0 18px; }
+  .pbar   { padding: 0 18px; }
+  .doc-col { padding: 26px 16px; }
+  .sidebar { padding: 26px 18px; }
+  .reqs   { grid-template-columns: 1fr; }
+  .dbody  { max-height: none; }
+  .or     { grid-template-columns: 1fr; }
+  .hdr-sub { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="logo">INVERT<span>.</span>D</div>
+  <div class="hdr-right">
+    <div class="hdr-sub">interior design</div>
+    <div class="mode-tag" id="modeTag">Електронний договір</div>
+  </div>
+</header>
+
+<!-- PROGRESS -->
+<div class="pbar">
+  <div class="pstep active" id="ps1"><div class="dot"></div>Перегляд</div>
+  <div class="pstep" id="ps2"><div class="dot"></div>Дані</div>
+  <div class="pstep" id="ps3"><div class="dot"></div>Підпис</div>
+  <div class="pstep" id="ps4"><div class="dot"></div>Готово</div>
+</div>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- CONTRACT -->
+  <div class="doc-col">
+    <div class="doc-eyebrow">Договір для підписання</div>
+    <div class="paper">
+      <div class="dh">
+        <div class="dh-logo">INVERT<span>.</span>D</div>
+        <div class="dh-sub">interior design</div>
+      </div>
+      <div class="dt">
+        <h2>Договір виконання робіт</h2>
+        <p>розробка дизайн-проєкту</p>
+      </div>
+      <div class="dmeta">
+        <span>Дата: <strong id="docDate">—</strong></span>
+        <span>м. Житомир</span>
+      </div>
+      <div class="parties">
+        <strong id="dpName">___________________________</strong> (далі — «<strong>Замовник</strong>»), з однієї сторони, та
+        <strong>Федорець Катерина Олександрівна</strong> (далі — «<strong>Виконавець</strong>»), з іншої сторони,
+        уклали даний Договір від <span id="dpDate">___</span>&nbsp;р.
+      </div>
+
+      <!-- SCROLLABLE CONTRACT BODY -->
+      <div class="dbody" id="dbody">
+
+        <div class="sec">
+          <div class="sec-h">1. Предмет договору</div>
+          <p class="sec-p">1.1 Виконавець зобов'язується розробити дизайн-проєкт приміщення загальною площею
+            <span class="fv e" id="fArea">__ кв.м</span>, що розташоване за адресою:
+            <span class="fv e" id="fObj">__________</span>, а Замовник зобов'язується прийняти та оплатити виконану Роботу відповідно до умов Договору.</p>
+          <p class="sec-p">1.2 Перелік видів робіт та їх етапи визначаються у Додатку до Договору.</p>
+        </div>
+
+        <div class="sec">
+          <div class="sec-h">2. Права та обов'язки сторін</div>
+          <p class="sec-p"><strong>2.1 Виконавець зобов'язаний:</strong></p>
+          <div class="sec-li">Виконати Роботу у строк, встановлений Договором.</div>
+          <div class="sec-li">Забезпечити якість Роботи відповідно до вимог, що пред'являються до таких робіт.</div>
+          <div class="sec-li">Надавати інформацію про стан виконання на запит Замовника.</div>
+          <div class="sec-li">Надавати посилання на меблі та елементи декору за розумною ціною.</div>
+          <p class="sec-p"><strong>2.2 Виконавець має право:</strong></p>
+          <div class="sec-li">Відступати від вказівок Замовника, якщо їх виконання може призвести до порушення ДБН.</div>
+          <div class="sec-li">Вчасно отримувати від Замовника необхідну інформацію та доступ до Об'єкту.</div>
+          <p class="sec-p"><strong>2.3 Замовник зобов'язаний:</strong></p>
+          <div class="sec-li">Прийняти та оплатити виконану Роботу.</div>
+          <div class="sec-li">Надавати інформацію не пізніше 24 годин після звернення Виконавця.</div>
+          <p class="sec-p"><strong>2.4 Замовник має право:</strong></p>
+          <div class="sec-li">Отримувати інформацію у робочий час: пн–пт 11:00–21:00; сб–нд 12:00–20:00.</div>
+          <div class="sec-li">Вносити зміни у концепцію дизайн-проєкту за окрему плату (п.&nbsp;3.4).</div>
+          <div class="sec-li">Вносити правки у візуалізацію — не більше трьох кіл по одному приміщенню.</div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-h">3. Вартість та порядок розрахунків</div>
+          <div class="pbox" id="pbox">
+            <strong>3.1</strong> Вартість дизайн-проєкту:
+            <span class="fv e" id="fPpm">__ грн</span> (<span class="fv e" id="fPpmw">__</span>) за 1&nbsp;кв.м.
+            При площі <span class="fv e" id="fArea2">__ кв.м</span> загальна вартість:
+            <span class="fv e" id="fTotal">__</span> (<span class="fv e" id="fTotalw">__</span>) грн.<br>
+            <strong>3.3.1</strong> Передоплата 50%: <span class="fv e" id="fPrepay">__</span> (<span class="fv e" id="fPrepayw">__</span>) грн.
+          </div>
+          <div class="sec-li">3.2 Загальна вартість може змінитися після обміру приміщення.</div>
+          <div class="sec-li">3.3.2 Решта суми — після отримання повного пакету проєкту.</div>
+          <div class="sec-li">3.4 Зміна концепції — 30% від вартості відповідної частини.</div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-h">4. Відповідальність</div>
+          <div class="sec-li">4.2 Відсутність передоплати понад 3 дні — Виконавець може розірвати Договір.</div>
+          <div class="sec-li">4.3 Концепція не затверджена протягом 3 днів — передоплата не повертається.</div>
+          <div class="sec-li">4.5 При зміні концепції Замовником — Виконавець може відмовити без повернення передоплати.</div>
+          <div class="sec-li">4.7 Виконавець не відповідає за розбіжності розмірів після ремонту.</div>
+          <div class="sec-li">4.8 Припинення робіт з ініціативи Замовника — передоплата не повертається.</div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-h">5. Авторські права</div>
+          <div class="sec-li">5.1 Дизайн-проєкт є інтелектуальною власністю Виконавця.</div>
+          <div class="sec-li">5.2 Замовник вказує Виконавця (логотип або ім'я) у всіх публікаціях.</div>
+          <div class="sec-li">5.3 Виконавець має право на фотозйомку Об'єкта та публікацію матеріалів.</div>
+          <div class="sec-li">5.4 Порушення п.5.2 — штраф 30% загальної вартості робіт.</div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-h">6. Строк дії та інші умови</div>
+          <div class="sec-li">6.1 Договір діє до 31.12.<span id="fYear">202_</span> або до повного виконання зобов'язань.</div>
+          <div class="sec-li">6.2 Роботи починаються після надходження передоплати.</div>
+          <div class="sec-li">6.3 Загальний термін виконання: <span class="fv e" id="fDays">__ днів</span> з моменту початку робіт.</div>
+          <div class="sec-li">9.3 Повідомлення надсилаються через Viber / Telegram / WhatsApp.</div>
+        </div>
+
+      </div><!-- /dbody -->
+
+      <!-- Read bar -->
+      <div class="rbar">
+        <span class="rtxt">Прочитано</span>
+        <div class="rtrack"><div class="rfill" id="rfill"></div></div>
+        <span class="rtxt" id="rpct">0%</span>
+      </div>
+
+      <!-- Requisites -->
+      <div class="reqs">
+        <div>
+          <div class="req-lbl">Виконавець (ФОП)</div>
+          <div class="req-body">
+            <strong>ФЕДОРЕЦЬ КАТЕРИНА ОЛЕКСАНДРІВНА</strong><br>
+            ІПН: 3631812063<br>
+            Тел: +380 97 823 83 42<br>
+            Email: invert.ds@gmail.com<br>
+            IBAN: UA093052990000026008006408366<br>
+            АТ КБ «ПРИВАТБАНК»
+          </div>
+          <div class="sig-line" id="execLine">
+            <canvas id="execCv"></canvas>
+          </div>
+        </div>
+        <div>
+          <div class="req-lbl">Замовник</div>
+          <div class="req-body" style="font-size:12px;line-height:2">
+            П.І.Б.: <span class="fv e" id="rqName">не заповнено</span><br>
+            Паспорт: <span class="fv e" id="rqPass">не заповнено</span><br>
+            ІПН: <span class="fv e" id="rqIpn">не заповнено</span><br>
+            Тел: <span class="fv e" id="rqPhone">не заповнено</span><br>
+            Email: <span class="fv e" id="rqEmail">не заповнено</span>
+          </div>
+          <div class="sig-line" id="clientLine">
+            <canvas id="clientCv"></canvas>
+            <span class="sig-placeholder" id="clientPlaceholder">— підпис —</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /paper -->
+  </div><!-- /doc-col -->
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <!-- Owner button -->
+    <button class="obtn" id="ownerBtn" onclick="openOwner()">🔐 Власник · Панель керування</button>
+
+    <!-- Status -->
+    <div>
+      <div class="sb-h">Статус підписання</div>
+      <div class="cklist">
+        <div class="ckrow on" id="ck0"><div class="ckdot">✓</div>Договір відкрито</div>
+        <div class="ckrow"    id="ck1"><div class="ckdot"></div>Дані заповнені</div>
+        <div class="ckrow"    id="ck2"><div class="ckdot"></div>Договір прочитано</div>
+        <div class="ckrow"    id="ck3"><div class="ckdot"></div>Підпис накладено</div>
+      </div>
+    </div>
+
+    <!-- Client data form -->
+    <div>
+      <div class="sb-h">Ваші дані</div>
+      <div class="fg">
+        <label class="fl">Прізвище Ім'я По-батькові *</label>
+        <input class="fi" id="inName" placeholder="Іваненко Іван Іванович" oninput="onForm()">
+      </div>
+      <div class="frow">
+        <div class="fg">
+          <label class="fl">Серія та № паспорту</label>
+          <input class="fi" id="inPass" placeholder="АА123456" oninput="onForm()">
+        </div>
+        <div class="fg">
+          <label class="fl">ІПН</label>
+          <input class="fi" id="inIpn" placeholder="1234567890" oninput="onForm()">
+        </div>
+      </div>
+      <div class="fg">
+        <label class="fl">Телефон</label>
+        <input class="fi" id="inPhone" placeholder="+380 XX XXX XX XX" oninput="onForm()">
+      </div>
+      <div class="fg">
+        <label class="fl">Email *</label>
+        <input class="fi" id="inEmail" type="email" placeholder="your@email.com" oninput="onForm()">
+      </div>
+    </div>
+
+    <!-- Signature -->
+    <div>
+      <div class="sb-h">Ваш підпис</div>
+      <div class="stabs">
+        <button class="stab on" id="tabDraw" onclick="setSigMode('draw')">✏ Намалювати</button>
+        <button class="stab"    id="tabType" onclick="setSigMode('type')">Аа Текст</button>
+      </div>
+
+      <!-- DRAW MODE -->
+      <div id="mDraw">
+        <div class="sig-area" id="sigArea">
+          <!-- canvas injected by JS -->
+          <div class="sig-hint" id="sigHint">Накресліть підпис тут</div>
+        </div>
+        <div class="sig-acts">
+          <button class="gbtn" onclick="clearSig()">↺ Очистити</button>
+        </div>
+      </div>
+
+      <!-- TYPE MODE -->
+      <div class="tmode" id="mType">
+        <input class="tinp" id="typeInp" placeholder="Ваше ім'я" oninput="onType()">
+        <div class="tprev"><div class="tprev-txt" id="typePrev">Підпис</div></div>
+      </div>
+    </div>
+
+    <!-- Agree -->
+    <div class="agree" id="agreeEl" onclick="toggleAgree()">
+      <div class="abox" id="abox"></div>
+      <div class="atxt">Я ознайомився(-лась) з умовами Договору та підтверджую свою згоду. Електронний підпис має юридичну силу власноручного підпису.</div>
+    </div>
+
+    <!-- Sign -->
+    <div>
+      <button class="sbtn" id="btnSign" disabled onclick="doSign()">
+        <span id="btnLbl">Підписати договір</span>
+        <div class="spin" id="btnSpin"></div>
+      </button>
+      <div style="font-size:10px;color:rgba(255,255,255,.17);text-align:center;margin-top:10px;line-height:1.6">
+        INVERT.D · Федорець Катерина · invert.ds@gmail.com
+      </div>
+    </div>
+
+  </div><!-- /sidebar -->
+</div><!-- /layout -->
+
+<!-- OWNER MODAL -->
+<div class="overlay" id="ownerOverlay">
+  <div class="modal">
+    <button class="mclose" onclick="closeOwner()">×</button>
+
+    <div id="mLogin">
+      <div class="mtitle">INVERT.D</div>
+      <div class="msub">Панель власника</div>
+      <div class="og">
+        <label class="olbl">Пароль</label>
+        <input class="oinp" type="password" id="owPwd" placeholder="••••••••"
+               style="text-align:center;letter-spacing:4px"
+               onkeydown="if(event.key==='Enter')owLogin()">
+      </div>
+      <div class="oerr" id="owErr">❌ Невірний пароль</div>
+      <button class="mprimary" onclick="owLogin()">Увійти</button>
+    </div>
+
+    <div id="mPanel" style="display:none">
+      <div class="mtitle">INVERT.D</div>
+      <div class="msub">✦ Катерина Федорець · Власник</div>
+
+      <div class="osec">Об'єкт та терміни</div>
+      <div class="og">
+        <label class="olbl">Адреса об'єкту</label>
+        <input class="oinp" id="owObj" placeholder="вул. Назва, буд. 1, кв. 1, м. Місто">
+      </div>
+      <div class="or">
+        <div><label class="olbl">Площа (кв.м)</label><input class="oinp" id="owArea" type="number" placeholder="60" oninput="owCalc()"></div>
+        <div><label class="olbl">Термін (днів)</label><input class="oinp" id="owDays" type="number" placeholder="30"></div>
+      </div>
+      <div class="or">
+        <div><label class="olbl">Дата договору</label><input class="oinp" id="owDate" type="date"></div>
+        <div><label class="olbl">Рік закінчення</label><input class="oinp" id="owYear" placeholder="2025"></div>
+      </div>
+
+      <div class="osep"></div>
+      <div class="osec">Вартість робіт</div>
+      <div class="or">
+        <div><label class="olbl">Грн / кв.м</label><input class="oinp" id="owPpm" type="number" placeholder="500" oninput="owCalc()"></div>
+        <div><label class="olbl">Загальна (авто)</label><input class="oinp" id="owTotA" readonly></div>
+      </div>
+      <div class="or">
+        <div><label class="olbl">Загальна прописом</label><input class="oinp" id="owTotW" placeholder="П'ятдесят тисяч..."></div>
+        <div><label class="olbl">50% передоплата (авто)</label><input class="oinp" id="owPreA" readonly></div>
+      </div>
+      <div class="or">
+        <div><label class="olbl">Передоплата прописом</label><input class="oinp" id="owPreW" placeholder="Двадцять п'ять тисяч..."></div>
+        <div><label class="olbl">Ціна/кв.м прописом</label><input class="oinp" id="owPpmW" placeholder="П'ятсот гривень"></div>
+      </div>
+
+      <div class="osep"></div>
+      <div class="osec">Посилання для замовника</div>
+      <button class="mprimary" style="margin-bottom:9px" onclick="owGenLink()">Згенерувати посилання</button>
+      <div id="owLinkBox" style="display:none">
+        <div class="link-row">
+          <input class="link-inp" id="owLinkInp" readonly>
+          <button class="link-copy" onclick="owCopy()">Копіювати</button>
+        </div>
+        <div class="copy-ok" id="copyOk">✓ Скопійовано! Надішліть через Viber / Telegram / WhatsApp</div>
+      </div>
+
+      <div class="msecrow">
+        <button class="msec" onclick="owApply()">Застосувати і закрити</button>
+        <button class="msec" onclick="owLogout()">Вийти</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="success" id="successEl">
+  <div class="scard">
+    <div class="sicon">✓</div>
+    <div class="stitle">Договір підписано</div>
+    <div class="stext">Вітаємо! Підпис успішно застосовано.<br>Замовник: <strong id="succName">—</strong></div>
+    <div class="sref" id="succRef">ID: —</div>
+    <div class="sbtns">
+      <button class="sdark" id="pdfBtn" onclick="buildPDF()">⬇ Завантажити PDF</button>
+      <button class="slight" onclick="location.reload()">Новий договір</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+/* ──────────────────────────────────────────
+   GLOBALS
+────────────────────────────────────────── */
+var OD        = {};          // owner data
+var SD        = null;        // signed data
+var agreed    = false;
+var sigMode   = 'draw';
+var hasSig    = false;
+var sigCV     = null;        // the drawing canvas element
+var sigCX     = null;        // its 2d context
+var isDrawing = false;
+
+/* ──────────────────────────────────────────
+   PROGRESS STEPS
+────────────────────────────────────────── */
+function setStep(n) {
+  for (var i = 1; i <= 4; i++) {
+    var el = document.getElementById('ps' + i);
+    el.className = 'pstep' + (i < n ? ' done' : i === n ? ' active' : '');
+  }
+}
+function markCk(id) {
+  var el = document.getElementById(id);
+  el.classList.add('on');
+  el.querySelector('.ckdot').textContent = '✓';
+}
+function checkReady() {
+  var name  = document.getElementById('inName').value.trim();
+  var email = document.getElementById('inEmail').value.trim();
+  var sigOk = (sigMode === 'draw' && hasSig) ||
+              (sigMode === 'type' && document.getElementById('typeInp').value.trim() !== '');
+  document.getElementById('btnSign').disabled = !(name && email && sigOk && agreed);
+}
+
+/* ──────────────────────────────────────────
+   READ PROGRESS
+────────────────────────────────────────── */
+var readDone = false;
+document.getElementById('dbody').addEventListener('scroll', function() {
+  var max = this.scrollHeight - this.clientHeight;
+  var pct = max > 0 ? Math.round(Math.min(100, this.scrollTop / max * 100)) : 100;
+  document.getElementById('rfill').style.width = pct + '%';
+  document.getElementById('rpct').textContent  = pct + '%';
+  if (pct >= 80 && !readDone) { readDone = true; markCk('ck2'); checkReady(); }
+});
+
+/* ──────────────────────────────────────────
+   CLIENT FORM
+────────────────────────────────────────── */
+function df(id, val) {
+  var el = document.getElementById(id); if (!el) return;
+  if (val) { el.textContent = val; el.classList.remove('e'); }
+  else     { el.textContent = '—'; el.classList.add('e'); }
+}
+function onForm() {
+  var name  = document.getElementById('inName').value.trim();
+  var pass  = document.getElementById('inPass').value.trim();
+  var ipn   = document.getElementById('inIpn').value.trim();
+  var phone = document.getElementById('inPhone').value.trim();
+  var email = document.getElementById('inEmail').value.trim();
+  document.getElementById('dpName').textContent = name || '___________________________';
+  df('rqName',  name  || null);
+  df('rqPass',  pass  || null);
+  df('rqIpn',   ipn   || null);
+  df('rqPhone', phone || null);
+  df('rqEmail', email || null);
+  if (name && email) { markCk('ck1'); setStep(2); }
+  checkReady();
+}
+
+/* ──────────────────────────────────────────
+   SIGNATURE — 100% RELIABLE IMPLEMENTATION
+   Strategy: create fresh canvas on demand,
+   use raw pixel coords from getBoundingClientRect
+────────────────────────────────────────── */
+function buildSigCanvas() {
+  var area = document.getElementById('sigArea');
+
+  // Remove any old canvas
+  var old = area.querySelector('canvas');
+  if (old) area.removeChild(old);
+
+  // Create fresh canvas
+  sigCV = document.createElement('canvas');
+  area.insertBefore(sigCV, area.firstChild); // before hint
+
+  // Size it to match the container exactly
+  var W   = area.offsetWidth;
+  var H   = area.offsetHeight;
+  var dpr = window.devicePixelRatio || 1;
+
+  sigCV.width  = W * dpr;
+  sigCV.height = H * dpr;
+  sigCV.style.position = 'absolute';
+  sigCV.style.top      = '0';
+  sigCV.style.left     = '0';
+  sigCV.style.width    = W + 'px';
+  sigCV.style.height   = H + 'px';
+  sigCV.style.cursor   = 'crosshair';
+  sigCV.style.touchAction = 'none';
+
+  sigCX = sigCV.getContext('2d');
+  sigCX.scale(dpr, dpr);
+
+  isDrawing = false;
+  hasSig    = false;
+  document.getElementById('sigHint').style.opacity = '1';
+
+  // ── EVENT LISTENERS ──────────────────────
+  function getPos(e) {
+    var r   = sigCV.getBoundingClientRect();
+    var src = e.touches ? e.touches[0] : e;
+    return { x: src.clientX - r.left, y: src.clientY - r.top };
+  }
+
+  sigCV.addEventListener('mousedown', function(e) {
+    isDrawing = true;
+    var p = getPos(e);
+    sigCX.beginPath();
+    sigCX.moveTo(p.x, p.y);
+  });
+
+  sigCV.addEventListener('mousemove', function(e) {
+    if (!isDrawing) return;
+    var p = getPos(e);
+    sigCX.lineTo(p.x, p.y);
+    sigCX.strokeStyle = '#17150e';
+    sigCX.lineWidth   = 2.4;
+    sigCX.lineCap     = 'round';
+    sigCX.lineJoin    = 'round';
+    sigCX.stroke();
+    sigCX.beginPath();
+    sigCX.moveTo(p.x, p.y);
+    onFirstStroke();
+  });
+
+  sigCV.addEventListener('mouseup',    function() { isDrawing = false; });
+  sigCV.addEventListener('mouseleave', function() { isDrawing = false; });
+
+  sigCV.addEventListener('touchstart', function(e) {
+    e.preventDefault();
+    isDrawing = true;
+    var p = getPos(e);
+    sigCX.beginPath();
+    sigCX.moveTo(p.x, p.y);
+  }, { passive: false });
+
+  sigCV.addEventListener('touchmove', function(e) {
+    e.preventDefault();
+    if (!isDrawing) return;
+    var p = getPos(e);
+    sigCX.lineTo(p.x, p.y);
+    sigCX.strokeStyle = '#17150e';
+    sigCX.lineWidth   = 2.4;
+    sigCX.lineCap     = 'round';
+    sigCX.lineJoin    = 'round';
+    sigCX.stroke();
+    sigCX.beginPath();
+    sigCX.moveTo(p.x, p.y);
+    onFirstStroke();
+  }, { passive: false });
+
+  sigCV.addEventListener('touchend', function(e) {
+    e.preventDefault();
+    isDrawing = false;
+  }, { passive: false });
+}
+
+function onFirstStroke() {
+  if (!hasSig) {
+    hasSig = true;
+    document.getElementById('sigHint').style.opacity = '0';
+    document.getElementById('sigArea').classList.add('active');
+    markCk('ck3');
+    setStep(3);
+  }
+  checkReady();
+}
+
+function clearSig() {
+  if (!sigCX || !sigCV) return;
+  sigCX.clearRect(0, 0, sigCV.width, sigCV.height);
+  hasSig    = false;
+  isDrawing = false;
+  document.getElementById('sigHint').style.opacity = '1';
+  document.getElementById('sigArea').classList.remove('active');
+  checkReady();
+}
+
+function setSigMode(m) {
+  sigMode = m;
+  document.getElementById('tabDraw').classList.toggle('on', m === 'draw');
+  document.getElementById('tabType').classList.toggle('on', m === 'type');
+  document.getElementById('mDraw').style.display = m === 'draw' ? '' : 'none';
+  document.getElementById('mType').style.display = m === 'type' ? '' : 'none';
+  checkReady();
+}
+
+function onType() {
+  var v = document.getElementById('typeInp').value;
+  document.getElementById('typePrev').textContent = v || 'Підпис';
+  if (v.trim()) { markCk('ck3'); setStep(3); }
+  checkReady();
+}
+
+/* ──────────────────────────────────────────
+   AGREE
+────────────────────────────────────────── */
+function toggleAgree() {
+  agreed = !agreed;
+  document.getElementById('agreeEl').classList.toggle('ok', agreed);
+  document.getElementById('abox').textContent = agreed ? '✓' : '';
+  checkReady();
+}
+
+/* ──────────────────────────────────────────
+   SIGN
+────────────────────────────────────────── */
+function getSigImg() {
+  var tmp = document.createElement('canvas');
+  if (sigMode === 'draw') {
+    tmp.width  = sigCV.width;
+    tmp.height = sigCV.height;
+    var tc = tmp.getContext('2d');
+    tc.fillStyle = '#ffffff'; tc.fillRect(0, 0, tmp.width, tmp.height);
+    tc.drawImage(sigCV, 0, 0);
+  } else {
+    var txt = document.getElementById('typeInp').value.trim();
+    tmp.width = 300; tmp.height = 70;
+    var tc = tmp.getContext('2d');
+    tc.fillStyle = '#ffffff'; tc.fillRect(0, 0, 300, 70);
+    tc.font = 'italic 38px Georgia,serif';
+    tc.fillStyle = '#1a2a5e';
+    tc.fillText(txt, 6, 48);
+  }
+  return tmp.toDataURL('image/png');
+}
+
+function putSigOnDoc(imgData) {
+  var line = document.getElementById('clientLine');
+  var cv   = document.getElementById('clientCv');
+  cv.width  = line.offsetWidth  || 200;
+  cv.height = line.offsetHeight || 48;
+  var cx = cv.getContext('2d');
+  if (sigMode === 'draw') {
+    cx.drawImage(sigCV, 0, 0, sigCV.width, sigCV.height, 0, 0, cv.width, cv.height);
+  } else {
+    var txt = document.getElementById('typeInp').value.trim();
+    cx.font = 'italic 20px Georgia,serif';
+    cx.fillStyle = '#1a2a5e';
+    cx.fillText(txt, 4, 32);
+  }
+  document.getElementById('clientPlaceholder').style.display = 'none';
+  line.style.borderBottomColor = 'var(--ok)';
+}
+
+function doSign() {
+  var btn = document.getElementById('btnSign');
+  if (btn.disabled) return;
+  btn.disabled = true;
+  document.getElementById('btnLbl').style.display = 'none';
+  document.getElementById('btnSpin').style.display = 'block';
+
+  setTimeout(function() {
+    var now    = new Date();
+    var months = ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
+    var ref    = 'ID-' + now.getFullYear() + '-' + Math.random().toString(36).substr(2,6).toUpperCase();
+    SD = {
+      name:    document.getElementById('inName').value.trim(),
+      email:   document.getElementById('inEmail').value.trim(),
+      phone:   document.getElementById('inPhone').value.trim(),
+      pass:    document.getElementById('inPass').value.trim(),
+      ipn:     document.getElementById('inIpn').value.trim(),
+      sigImg:  getSigImg(),
+      ref:     ref,
+      dateStr: now.getDate() + ' ' + months[now.getMonth()] + ' ' + now.getFullYear() + ' р.',
+      timeStr: String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0')
+    };
+    putSigOnDoc(SD.sigImg);
+    setStep(4); markCk('ck3');
+    document.getElementById('succName').textContent = SD.name;
+    document.getElementById('succRef').textContent  = ref;
+    document.getElementById('successEl').classList.add('open');
+  }, 1600);
+}
+
+/* ──────────────────────────────────────────
+   OWNER PANEL
+────────────────────────────────────────── */
+var isOwner = false;
+
+function openOwner() {
+  document.getElementById('ownerOverlay').classList.add('open');
+  if (isOwner) { showPanel(); }
+  else         { showLogin(); setTimeout(function(){ document.getElementById('owPwd').focus(); }, 120); }
+}
+function closeOwner() { document.getElementById('ownerOverlay').classList.remove('open'); }
+function showLogin()  { document.getElementById('mLogin').style.display = ''; document.getElementById('mPanel').style.display = 'none'; }
+function showPanel()  { document.getElementById('mLogin').style.display = 'none'; document.getElementById('mPanel').style.display = ''; }
+
+function owLogin() {
+  var pwd = document.getElementById('owPwd').value;
+  if (pwd === 'invert2024') {
+    document.getElementById('owErr').style.display = 'none';
+    isOwner = true;
+    document.getElementById('modeTag').textContent = '✦ Власник';
+    document.getElementById('modeTag').classList.add('owner');
+    restoreOwnerFields();
+    showPanel();
+  } else {
+    document.getElementById('owErr').style.display = 'block';
+    document.getElementById('owPwd').value = '';
+    document.getElementById('owPwd').focus();
+  }
+}
+function owLogout() {
+  isOwner = false;
+  document.getElementById('modeTag').textContent = 'Електронний договір';
+  document.getElementById('modeTag').classList.remove('owner');
+  document.getElementById('owPwd').value = '';
+  document.getElementById('owErr').style.display = 'none';
+  showLogin();
+  closeOwner();
+}
+function owCalc() {
+  var a = parseFloat(document.getElementById('owArea').value) || 0;
+  var p = parseFloat(document.getElementById('owPpm').value)  || 0;
+  var t = a * p, pre = t * .5;
+  var fmt = function(n){ return n ? n.toLocaleString('uk-UA') + ' грн' : ''; };
+  document.getElementById('owTotA').value = fmt(t);
+  document.getElementById('owPreA').value = fmt(pre);
+}
+function gv(id){ var el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+function owGenLink() {
+  var data = { obj: gv('owObj'), area: gv('owArea'), days: gv('owDays'),
+               date: gv('owDate'), year: gv('owYear'), ppm: gv('owPpm'),
+               tw: gv('owTotW'), pw: gv('owPreW'), ppmw: gv('owPpmW') };
+  var enc = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+  var url = location.origin + location.pathname + '?d=' + enc;
+  document.getElementById('owLinkInp').value = url;
+  document.getElementById('owLinkBox').style.display = '';
+  document.getElementById('copyOk').style.display = 'none';
+}
+function owCopy() {
+  var inp = document.getElementById('owLinkInp');
+  inp.select(); inp.setSelectionRange(0, 99999);
+  try { navigator.clipboard.writeText(inp.value); } catch(e){ document.execCommand('copy'); }
+  document.getElementById('copyOk').style.display = 'block';
+  setTimeout(function(){ document.getElementById('copyOk').style.display = 'none'; }, 4000);
+}
+function owApply() { applyOwner(); closeOwner(); }
+
+function restoreOwnerFields() {
+  if (!OD || !Object.keys(OD).length) return;
+  var s = function(id, v){ var el = document.getElementById(id); if (el && v) el.value = v; };
+  s('owObj',  OD.obj);  s('owArea', OD.area); s('owDays', OD.days);
+  s('owDate', OD.date); s('owYear', OD.year); s('owPpm',  OD.ppm);
+  s('owTotW', OD.tw);   s('owPreW', OD.pw);   s('owPpmW', OD.ppmw);
+  owCalc();
+}
+
+function applyOwner() {
+  var obj   = gv('owObj')  || OD.obj  || '';
+  var area  = gv('owArea') || OD.area || '';
+  var days  = gv('owDays') || OD.days || '';
+  var year  = gv('owYear') || OD.year || '';
+  var date  = gv('owDate') || OD.date || '';
+  var ppm   = parseFloat(gv('owPpm') || OD.ppm || '') || 0;
+  var tw    = gv('owTotW') || OD.tw   || '';
+  var pw    = gv('owPreW') || OD.pw   || '';
+  var ppmw  = gv('owPpmW') || OD.ppmw || '';
+  var total  = (parseFloat(area) || 0) * ppm;
+  var prepay = total * 0.5;
+  var fmt = function(n){ return n ? n.toLocaleString('uk-UA') : ''; };
+
+  function setF(id, val, ph) {
+    var el = document.getElementById(id); if (!el) return;
+    if (val) { el.textContent = val; el.classList.remove('e'); }
+    else     { el.textContent = ph || '—'; el.classList.add('e'); }
+  }
+  setF('fArea',   area ? area + ' кв.м' : '', '__ кв.м');
+  setF('fArea2',  area ? area + ' кв.м' : '', '__ кв.м');
+  setF('fObj',    obj,  '__________');
+  setF('fPpm',    ppm   ? ppm.toLocaleString('uk-UA') + ' грн' : '', '__ грн');
+  setF('fPpmw',   ppmw, '__');
+  setF('fTotal',  fmt(total),  '__');
+  setF('fTotalw', tw,  '__');
+  setF('fPrepay', fmt(prepay), '__');
+  setF('fPrepayw',pw,  '__');
+  setF('fDays',   days ? days + ' днів' : '', '__ днів');
+  document.getElementById('fYear').textContent = year || '202_';
+  if (date) {
+    var dt = new Date(date + 'T00:00:00');
+    var mn = ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
+    var ds = dt.getDate() + ' ' + mn[dt.getMonth()] + ' ' + dt.getFullYear();
+    document.getElementById('docDate').textContent = ds + ' р.';
+    document.getElementById('dpDate').textContent  = ds;
+  }
+}
+
+/* ──────────────────────────────────────────
+   PDF
+────────────────────────────────────────── */
+function buildPDF() {
+  if (!SD) return;
+  var btn = document.getElementById('pdfBtn');
+  btn.textContent = '⏳ Генерація...'; btn.disabled = true;
+  setTimeout(function(){
+    try {
+      var jsPDF = window.jspdf.jsPDF;
+      var doc   = new jsPDF({ orientation:'portrait', unit:'mm', format:'a4' });
+      var PW=210,PH=297,ML=18,MR=18,TW=PW-ML-MR;
+      var y=0;
+      function ap(){ doc.addPage(); y=20; }
+      function chk(n){ if(y+(n||10)>PH-16) ap(); }
+
+      // Header
+      doc.setFillColor(23,21,14); doc.rect(0,0,PW,16,'F');
+      doc.setFontSize(11); doc.setFont('helvetica','bold'); doc.setTextColor(184,147,106);
+      doc.text('INVERT.D',ML,10);
+      doc.setFontSize(7); doc.setFont('helvetica','normal'); doc.setTextColor(160,150,130);
+      doc.text('interior design',ML,14);
+      doc.setFontSize(8); doc.setTextColor(200,195,185);
+      doc.text('ДОГОВІР ВИКОНАННЯ РОБІТ',PW-MR,9,{align:'right'});
+      doc.setFontSize(7); doc.setTextColor(140,130,120);
+      doc.text(SD.ref,PW-MR,14,{align:'right'});
+      y=24;
+
+      // Title
+      doc.setTextColor(23,21,14); doc.setFontSize(17); doc.setFont('helvetica','bold');
+      doc.text('ДОГОВІР ВИКОНАННЯ РОБІТ',PW/2,y,{align:'center'}); y+=7;
+      doc.setFontSize(8.5); doc.setFont('helvetica','normal'); doc.setTextColor(120,110,100);
+      doc.text("розробка дизайн-проєкту інтер'єру",PW/2,y,{align:'center'}); y+=7;
+      doc.setDrawColor(184,147,106); doc.setLineWidth(0.6); doc.line(ML,y,PW-MR,y); y+=6;
+
+      // Meta
+      doc.setFontSize(9); doc.setTextColor(80,75,60);
+      doc.text('Дата: '+SD.dateStr,ML,y); doc.text('м. Житомир',PW-MR,y,{align:'right'}); y+=8;
+      doc.setDrawColor(220,215,205); doc.setLineWidth(0.3); doc.line(ML,y,PW-MR,y); y+=6;
+
+      // Parties
+      doc.setFillColor(245,242,236); doc.rect(ML,y-3,TW,20,'F');
+      doc.setFont('helvetica','bold'); doc.setFontSize(9.5); doc.setTextColor(23,21,14);
+      doc.text(SD.name||'________________________',ML+4,y+4);
+      doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(80,75,60);
+      doc.text("(далі — «Замовник»), з однієї сторони, та",ML+4,y+10);
+      doc.setFont('helvetica','bold'); doc.setTextColor(23,21,14);
+      doc.text('Федорець Катерина Олександрівна',ML+4,y+16);
+      doc.setFont('helvetica','normal'); doc.setTextColor(80,75,60);
+      doc.text("(далі — «Виконавець») — уклали даний Договір.",ML+82,y+16);
+      y+=26;
+
+      function sec(t){ chk(14); doc.setFontSize(8); doc.setFont('helvetica','bold'); doc.setTextColor(184,147,106); doc.text(t.toUpperCase(),ML,y); y+=2; doc.setDrawColor(220,215,205); doc.setLineWidth(0.3); doc.line(ML,y,PW-MR,y); y+=5; doc.setTextColor(50,46,34); doc.setFont('helvetica','normal'); doc.setFontSize(8.5); }
+      function para(t,i){ i=i||0; chk(6); doc.splitTextToSize(t,TW-i).forEach(function(l){ chk(5.5); doc.text(l,ML+i,y); y+=5.5; }); y+=1; }
+      function blt(t){ chk(6); doc.text('•',ML+3,y); doc.splitTextToSize(t,TW-10).forEach(function(l){ chk(5.5); doc.text(l,ML+8,y); y+=5.5; }); y+=1; }
+
+      var A=OD.area||'___',Ob=OD.obj||'___',D=OD.days||'___',Yr=OD.year||'202_';
+      var Ppm=OD.ppm?Number(OD.ppm).toLocaleString('uk-UA'):'___';
+      var Tot=(OD.area&&OD.ppm)?(Number(OD.area)*Number(OD.ppm)).toLocaleString('uk-UA'):'___';
+      var Pre=(OD.area&&OD.ppm)?(Number(OD.area)*Number(OD.ppm)*.5).toLocaleString('uk-UA'):'___';
+
+      sec('1. Предмет договору');
+      para('1.1 Виконавець зобов\'язується розробити дизайн-проєкт приміщення загальною площею '+A+' кв.м, що розташоване за адресою: '+Ob+', а Замовник зобов\'язується прийняти та оплатити Роботу.');
+      para('1.2 Перелік видів робіт визначається у Додатку до Договору.');
+      sec('2. Права та обов\'язки сторін');
+      doc.setFont('helvetica','bold'); para("2.1 Виконавець зобов'язаний:"); doc.setFont('helvetica','normal');
+      blt('Виконати Роботу у строк, встановлений Договором.');
+      blt('Забезпечити якість Роботи відповідно до вимог.');
+      blt('Надавати інформацію про стан виконання на запит Замовника.');
+      doc.setFont('helvetica','bold'); para("2.3 Замовник зобов'язаний:"); doc.setFont('helvetica','normal');
+      blt('Прийняти та оплатити виконану Роботу.');
+      blt('Надавати інформацію не пізніше 24 годин після звернення.');
+      doc.setFont('helvetica','bold'); para("2.4 Замовник має право:"); doc.setFont('helvetica','normal');
+      blt('Отримувати інформацію пн–пт 11:00–21:00; сб–нд 12:00–20:00.');
+      blt('Вносити зміни у концепцію за окрему плату (п.3.4).');
+      blt('Вносити правки у візуалізацію — не більше трьох кіл по одному приміщенню.');
+      sec('3. Вартість та порядок розрахунків');
+      doc.setFillColor(248,244,236); doc.setDrawColor(210,190,150); doc.setLineWidth(0.3); doc.rect(ML,y-3,TW,18,'FD');
+      doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(23,21,14);
+      doc.text('3.1 Вартість дизайн-проєкту:',ML+3,y+4);
+      doc.setFont('helvetica','normal'); doc.setTextColor(80,75,60);
+      doc.text(Ppm+' грн / кв.м · Площа: '+A+' кв.м · Загальна сума: '+Tot+' грн',ML+3,y+10);
+      doc.text('Передоплата 50%: '+Pre+' грн',ML+3,y+16);
+      y+=22; doc.setTextColor(50,46,34); doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
+      blt('3.3.2 Решта суми — після отримання повного пакету проєкту.');
+      blt('3.4 Зміна концепції — 30% від вартості відповідної частини.');
+      sec('4. Відповідальність');
+      blt('4.2 Відсутність передоплати понад 3 дні — Виконавець може розірвати Договір.');
+      blt('4.3 Концепція не затверджена протягом 3 днів — передоплата не повертається.');
+      blt('4.7 Виконавець не відповідає за розбіжності розмірів після ремонту.');
+      blt('4.8 Припинення робіт з ініціативи Замовника — передоплата не повертається.');
+      sec('5. Авторські права');
+      blt("5.1 Дизайн-проєкт є інтелектуальною власністю Виконавця.");
+      blt("5.2 Замовник вказує Виконавця (логотип або ім'я) у всіх публікаціях.");
+      blt("5.3 Виконавець має право на фотозйомку та публікацію матеріалів.");
+      blt("5.4 Порушення п.5.2 — штраф 30% загальної вартості робіт.");
+      sec('6. Строк дії та інші умови');
+      blt('6.1 Договір діє до 31.12.'+Yr+' або до повного виконання зобов\'язань.');
+      blt('6.2 Роботи починаються після надходження передоплати.');
+      blt('6.3 Загальний термін виконання: '+D+' календарних днів.');
+      blt('9.3 Повідомлення надсилаються через Viber / Telegram / WhatsApp.');
+
+      // Reqs
+      chk(55); sec('10. Реквізити сторін');
+      var cL=ML,cR=PW/2+5;
+      doc.setFontSize(7.5); doc.setFont('helvetica','bold'); doc.setTextColor(184,147,106);
+      doc.text('ВИКОНАВЕЦЬ (ФОП)',cL,y); doc.text('ЗАМОВНИК',cR,y); y+=5;
+      doc.setFont('helvetica','normal'); doc.setTextColor(50,46,34); doc.setFontSize(8);
+      var eL=['ФЕДОРЕЦЬ КАТЕРИНА ОЛЕКСАНДРІВНА','ІПН: 3631812063','Тел: +380 97 823 83 42','Email: invert.ds@gmail.com','IBAN: UA093052990000026008006408366','АТ КБ «ПРИВАТБАНК»'];
+      var cI=['П.І.Б.: '+(SD.name||'__'),'Паспорт: '+(SD.pass||'__'),'ІПН: '+(SD.ipn||'__'),'Тел: '+(SD.phone||'__'),'Email: '+(SD.email||'__')];
+      eL.forEach(function(t,i){ doc.text(t,cL,y+i*5.5); });
+      cI.forEach(function(t,i){ doc.text(t,cR,y+i*5.5); });
+      y+=Math.max(eL.length,cI.length)*5.5+10;
+
+      // Signatures
+      chk(50);
+      doc.setDrawColor(184,147,106); doc.setLineWidth(0.6); doc.line(ML,y,PW-MR,y); y+=8;
+      doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(23,21,14);
+      doc.text('ПІДПИСИ СТОРІН',PW/2,y,{align:'center'}); y+=8;
+      doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(140,130,120);
+      doc.text('ВИКОНАВЕЦЬ',cL,y); doc.text('ЗАМОВНИК',cR,y); y+=4;
+      doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(26,42,94);
+      doc.text('К. О. Федорець',cL,y+10);
+      doc.setDrawColor(180,175,160); doc.setLineWidth(0.4); doc.line(cL,y+14,cL+72,y+14);
+      doc.setFont('helvetica','normal'); doc.setFontSize(7); doc.setTextColor(140,130,120);
+      doc.text('ФОП Федорець Катерина Олександрівна',cL,y+19);
+      if(SD.sigImg){ doc.addImage(SD.sigImg,'PNG',cR,y,72,14,undefined,'FAST'); doc.line(cR,y+14,cR+72,y+14); doc.text(SD.name||'',cR,y+19); }
+      y+=28;
+
+      // Timestamp
+      chk(22);
+      doc.setFillColor(245,242,236); doc.setDrawColor(200,195,180); doc.setLineWidth(0.3); doc.rect(ML,y,TW,18,'FD');
+      doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(23,21,14);
+      doc.text('ЕЛЕКТРОННИЙ ПІДПИС ЗАСВІДЧЕНО',ML+4,y+6);
+      doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(80,75,60);
+      doc.text('Дата та час: '+SD.dateStr+' о '+SD.timeStr,ML+4,y+12);
+      doc.text('Ідентифікатор: '+SD.ref,ML+4,y+17);
+      doc.setFont('helvetica','bold'); doc.setTextColor(46,110,69);
+      doc.text('ПІДПИСАНО',PW-MR,y+11,{align:'right'});
+
+      // Footer
+      var pages=doc.getNumberOfPages();
+      for(var pg=1;pg<=pages;pg++){
+        doc.setPage(pg);
+        doc.setFillColor(23,21,14); doc.rect(0,PH-11,PW,11,'F');
+        doc.setFontSize(6.5); doc.setFont('helvetica','normal'); doc.setTextColor(184,147,106);
+        doc.text('INVERT.D interior design  ·  invert.ds@gmail.com  ·  +380 97 823 83 42',ML,PH-4);
+        doc.setTextColor(120,110,100);
+        doc.text('стор. '+pg+' / '+pages,PW-MR,PH-4,{align:'right'});
+      }
+      doc.save('INVERT-D_Dohovir_'+(SD.name||'Zamovnyk').replace(/\s+/g,'_')+'_'+SD.ref+'.pdf');
+      btn.textContent='⬇ Завантажити PDF'; btn.disabled=false;
+    } catch(err){ console.error(err); alert('Помилка PDF: '+err.message); btn.textContent='⬇ Завантажити PDF'; btn.disabled=false; }
+  },100);
+}
+
+/* ──────────────────────────────────────────
+   EXECUTOR SIGNATURE (decorative)
+────────────────────────────────────────── */
+function drawExec() {
+  var line = document.getElementById('execLine');
+  var cv   = document.getElementById('execCv');
+  cv.width  = line.offsetWidth  || 180;
+  cv.height = line.offsetHeight || 48;
+  var cx = cv.getContext('2d');
+  cx.font = 'italic 20px Georgia,serif';
+  cx.fillStyle = '#1a2a5e';
+  cx.fillText('К. О. Федорець', 2, 32);
+}
+
+/* ──────────────────────────────────────────
+   BOOT
+────────────────────────────────────────── */
+window.addEventListener('load', function() {
+  // Decorative exec signature
+  drawExec();
+
+  // Build sig canvas AFTER full render
+  buildSigCanvas();
+
+  // Set date
+  var now = new Date();
+  var mn  = ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
+  var ds  = now.getDate() + ' ' + mn[now.getMonth()] + ' ' + now.getFullYear();
+  document.getElementById('docDate').textContent = ds + ' р.';
+  document.getElementById('dpDate').textContent  = ds;
+  var iso = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
+  document.getElementById('owDate').value = iso;
+  document.getElementById('owYear').value = String(now.getFullYear());
+
+  // Decode URL params (client mode)
+  var params = new URLSearchParams(location.search);
+  if (params.has('d')) {
+    try {
+      OD = JSON.parse(decodeURIComponent(escape(atob(params.get('d')))));
+      applyOwner();
+      document.getElementById('ownerBtn').style.display = 'none'; // hide for client
+    } catch(e) { console.warn('URL decode error', e); }
+  }
+
+  // Rebuild canvas if window resized and nothing drawn yet
+  window.addEventListener('resize', function() {
+    if (!hasSig && sigMode === 'draw') buildSigCanvas();
+  });
+});
+</script>
+</body>
+</html>
